@@ -54,31 +54,32 @@ def run(args):
     # print(key_manager)
 
     """Getting Keyring Keys"""
-    if args.username is not None and args.service is not None:
-        print(Fore.BLUE, "Retrieving keys from keyring", Style.RESET_ALL)
-        key_manager = KeyManager(service=args.service, username=args.username)
-        # Getting KEK
-        key_manager.retrieve_key()
+#
+#     if args.username is not None and args.service is not None:
+#         print(Fore.BLUE, "Retrieving keys from keyring", Style.RESET_ALL)
+#         key_manager = KeyManager(service=args.service, username=args.username)
+#         # Getting KEK
+#         key_manager.retrieve_key()
+#
+#         # Getting DEK
+#         key_manager.retrieve_key(key_manager.get_kek())
 
-        # Getting DEK
-        key_manager.retrieve_key(key_manager.get_kek())
 
 
+    safes = []
 
-#     safes = []
-#
-#     for s in config.safe_paths:
-#         safes.append(Safe(s, DEV_KEK_PATH, DEV_DEK_PATH))
-#
-#     safes[0].list_files(safes[0].path)
-#
-#     # print(safes[0])
-#
-#     if args.encrypt:
-#         safes[0].encrypt_safe()
-#
-#     if args.decrypt:
-#         safes[0].decrypt_safe()
+    for s in config.safe_paths:
+        safes.append(Safe(s, service=args.service, username=args.username))
+
+    safes[0].list_files(safes[0].path)
+
+    # print(safes[0])
+
+    if args.encrypt:
+        safes[0].encrypt_safe()
+
+    if args.decrypt:
+        safes[0].decrypt_safe()
 
 if __name__ == '__main__':
     argument_parser = argparse.ArgumentParser(prog="ICK - Projekt")

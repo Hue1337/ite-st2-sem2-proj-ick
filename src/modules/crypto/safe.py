@@ -4,11 +4,13 @@ from modules.crypto import operations
 from modules.crypto.key_manager import KeyManager
 
 class Safe:
-    def __init__(self, path, kek_path, dek_path):
+    def __init__(self, path, service, username):
         self.path = path
         self.files = []
 
-        self.key_manager = KeyManager(kek_path, dek_path)
+        self.key_manager = KeyManager(service=service, username=username)
+        self.key_manager.retrieve_key()
+        self.key_manager.retrieve_key(self.key_manager.get_kek())
 
     def __str__(self):
         return "\n".join(self.files)
