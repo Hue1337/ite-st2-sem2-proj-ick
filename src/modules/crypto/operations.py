@@ -1,11 +1,9 @@
-import os
-
 from modules.crypto.key import Key
 
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-PADDING = 128
+PADDING = algorithms.AES.block_size
 
 def encrypt(bytestream, key, iv = b"1234567890123456"):
     cipher = Cipher(algorithms.AES256(key), mode=modes.CBC(iv))

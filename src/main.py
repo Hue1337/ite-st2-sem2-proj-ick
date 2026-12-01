@@ -10,65 +10,88 @@ from modules.crypto.key_manager import KeyManager
 
 from colorama import Fore, Style
 
+
 # For development purpose currently working with 2 global keys.
 
-DEV_KEK_PATH = 'data/kek.key'
-DEV_DEK_PATH = 'data/dek.key'
+"""
+To do:
+    1. [+] Implement initialization.
+    2. [+] Verifying the record exists.
+    3. [+] Moving keys into Keyring.
+    4. [ ] Face recognition PoC.
+    5. [+] Implement random password generator.
+    6. [+] Remove dek and kek paths from config yaml
+    7. [+] DEK Encrypted format
+"""
 
 def run(args):
     # key_manager = KeyManager(DEV_KEK_PATH, DEV_DEK_PATH)
+
 
     with open('data/config.yaml', 'r') as f:
         config = yaml.safe_load(f)
         f.close()
 
-    if args.generate_kek:
-        if not os.path.exists(DEV_KEK_PATH):
-            with open(DEV_KEK_PATH, 'wb') as f:
-                f.write(Key.gen_key())
-                f.close()
-        else:
-            print(Fore.YELLOW, "[i] KEK already exists...", Style.RESET_ALL)
+    if args.generate:
+
+        key_manager = KeyManager(service=args.service, username=args.username)
+
+        key_manager.create_key()
+
     # else:
     #     if os.path.exists(DEV_KEK_PATH):
     #         key_manager.load_kek()
 
+        key_manager = KeyManager(service=args.service, username=args.username)
 
-    if args.generate_dek:
-        if not os.path.exists(DEV_DEK_PATH):
-            with open(DEV_DEK_PATH, 'wb') as f:
-                f.write(Key.gen_key())
-                f.close()
-        else:
-            print(Fore.YELLOW, "[i] DEK already exists...", Style.RESET_ALL)
+        key_manager.load_kek()
+        key_manager.create_key(key_manager.get_kek())
+
     # else:
     #     if os.path.exists(DEV_DEK_PATH):
     #         key_manager.load_dek()
 
     # print(key_manager)
 
-    safes = []
+    """Getting Keyring Keys"""
+    if args.username is not None and args.service is not None:
+        print(Fore.BLUE, "Retrieving keys from keyring", Style.RESET_ALL)
+        key_manager = KeyManager(service=args.service, username=args.username)
+        # Getting KEK
+        key_manager.retrieve_key()
 
-    for s in config.safe_paths:
-        safes.append(Safe(s, DEV_KEK_PATH, DEV_DEK_PATH))
+        # Getting DEK
+        key_manager.retrieve_key(key_manager.get_kek())
 
-    safes[0].list_files(safes[0].path)
 
-    # print(safes[0])
 
-    if args.encrypt:
-        safes[0].encrypt_safe()
-
-    if args.decrypt:
-        safes[0].decrypt_safe()
+#     safes = []
+#
+#     for s in config.safe_paths:
+#         safes.append(Safe(s, DEV_KEK_PATH, DEV_DEK_PATH))
+#
+#     safes[0].list_files(safes[0].path)
+#
+#     # print(safes[0])
+#
+#     if args.encrypt:
+#         safes[0].encrypt_safe()
+#
+#     if args.decrypt:
+#         safes[0].decrypt_safe()
 
 if __name__ == '__main__':
     argument_parser = argparse.ArgumentParser(prog="ICK - Projekt")
-    argument_parser.add_argument("--generate-kek", '-gk', action='store_true', required = False, help='Generate KEK.')
-    argument_parser.add_argument("--generate-dek", '-gd', action='store_true', required = False, help='Generate DEK.')
+    # argument_parser.add_argument("--generate-kek", '-gk', action='store_true', required = False, help='Generate KEK.')
+    # argument_parser.add_argument("--generate-dek", '-gd', action='store_true', required = False, help='Generate DEK.')
+    argument_parser.add_argument("--generate", "-g", action="store_true", required=False, help="Generating a pair of keys")
 
     argument_parser.add_argument("--encrypt", "-e", action="store_true", required=False, help='Encrypt')
     argument_parser.add_argument("--decrypt", "-d", action="store_true", required=False, help='Decrypt')
+
+    argument_parser.add_argument("--service", "-s", type=str, required=True, help="Keyring required")
+
+    argument_parser.add_argument("--username", "-u", type=str, required=True, help="Keyring required")
 
     args = argument_parser.parse_args()
 
