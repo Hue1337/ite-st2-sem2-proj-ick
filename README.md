@@ -83,6 +83,24 @@ Aplikacja szyfrująca wybrane foldery, nazywane **sejfami**. Odblokowanie sejfu 
 	- Jednostkowe
 	- Logic faws
 
+## Debugowy PoC rozpoznawania twarzy
+
+Uruchom interfejs z katalogu `src`:
+
+```powershell
+python -m pip install -r requirements.txt
+python debug_face.py
+```
+
+Przy pierwszym uruchomieniu InsightFace pobiera model `buffalo_l`; kolejne
+uruchomienia korzystają z lokalnych plików ONNX i inferencji CPU. Wzorzec
+użytkownika jest zapisywany w `src/data/face/reference_embedding.npy`.
+Podgląd działa niezależnie od wątku inferencji i jest ograniczony do 24 FPS;
+nakładka korzysta z detekcji odświeżanej co 0,2 s. Próbki rejestracji i
+weryfikacji są pobierane w odstępach co najmniej jednej sekundy.
+Próg podobieństwa PoC można zmienić w konstruktorze `FaceVerifier`; nie jest
+to skalibrowane prawdopodobieństwo tożsamości.
+
 
 ## Uwagi
 - [ ] Czyszczenia pamieci podrecznej
